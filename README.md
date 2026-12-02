@@ -667,8 +667,8 @@ The standard-cell picture is drawn from the sky130 library GDS in the PDK (Apach
 
 Design and implementation:
 
-- **Fermín Franco** (project lead): Ensenada Flow; Universidad Autónoma de Baja California (UABC).
-- **Luis Alberto Burgos Acosta, M.Sc.**: Ensenada Flow; Universidad Autónoma de Baja California (UABC), Facultad de Pedagogía e Innovación Educativa, Mexicali.
+- **Fermín Franco, Ph.D.** (project lead): Ensenada Flow; Universidad Autónoma de Baja California (UABC-Ensenada).
+- **Luis Alberto Burgos, M.Sc.**: Ensenada Flow; Universidad Autónoma de Baja California (UABC-Mexicali).
 
 ## License
 
