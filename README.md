@@ -2,7 +2,7 @@
 
 This is a hands-on, student-friendly walkthrough. It takes a small 8-bit CPU from **SystemVerilog source code** to a **GDSII layout**, the file a foundry uses to make a chip. Every step uses free, open-source tools and the public SkyWater **sky130A** process design kit (PDK).
 
-Every picture below comes from this design. The pictures are screenshots and plots made by the same open tools that run the flow (OpenROAD, KLayout, Yosys, Icarus Verilog and OpenSTA). The script that remakes them is [`docs/scripts/make_figures.sh`](docs/scripts/make_figures.sh). Every number comes from a report file named in the text.
+Every picture below comes from this design. The pictures are screenshots and plots made by the same open tools that run the flow (OpenROAD, KLayout, Yosys, Icarus Verilog and OpenSTA). Two scripts remake them: [`docs/scripts/make_figures.sh`](docs/scripts/make_figures.sh), and [`docs/scripts/tt3d/render_tt.sh`](docs/scripts/tt3d/render_tt.sh) for the die view and the [3D views](#17-the-chip-in-3d), which use TinyTapeout's tools. Every number comes from a report file named in the text.
 
 > **Who is this for?** Students who know a little digital logic (gates, flip-flops, a clock) and want to see how a design becomes a physical chip. You do not need to have used any EDA tool before.
 
@@ -27,8 +27,9 @@ This repository does not ship a foundry PDK or any proprietary files. The PDK is
 14. [Results tables](#14-results-tables)
 15. [Limitations, common errors and fixes](#15-limitations-common-errors-and-fixes)
 16. [Try it yourself](#16-try-it-yourself)
-17. [How the figures were made](#17-how-the-figures-were-made)
-18. [Glossary](#18-glossary)
+17. [The chip in 3D](#17-the-chip-in-3d)
+18. [How the figures were made](#18-how-the-figures-were-made)
+19. [Glossary](#19-glossary)
 
 ---
 
@@ -329,7 +330,7 @@ The OpenROAD view of the final database, including fill:
 
 ![Final OpenROAD database with fill cells](docs/img/20_final_with_fill.png)
 
-The real GDS, as KLayout shows it with the sky130 layer colours:
+The real GDS, drawn by KLayout with [TinyTapeout's render settings](https://github.com/TinyTapeout/tinytapeout-chip-renders) and layer colours. Blue is met1, magenta met2, cyan met3; the violet (met4) and yellow (met5) bars are the power straps:
 
 ![Final GDS of the CPU rendered by KLayout](docs/img/21_gds_full.png)
 
@@ -340,6 +341,8 @@ At high zoom (12 × 9 µm), you see the shapes inside the cells (diffusion, poly
 For comparison, here is a single standard cell from the sky130 library, `sky130_fd_sc_hd__nand2_1` (a 2-input NAND), rendered from the PDK's own GDS. Two polysilicon gates (the vertical red strips) cross the PMOS diffusion at the top and the NMOS diffusion at the bottom, and the power rails run along the top and bottom edges:
 
 ![Layout of the sky130 nand2_1 standard cell](docs/img/23_std_cell_nand2.png)
+
+[Section 17](#17-the-chip-in-3d) shows the same file in 3D.
 
 ```bash
 klayout runs/final_5ns/final/gds/top.gds   # open the GDS yourself
@@ -556,7 +559,8 @@ make flow     # RTL to GDS, default tag final_5ns / config.json (about 3–6 min
 make gls      # gate-level simulation of the final netlist
 make sta      # OpenSTA sign-off (SPEF + VCD from tb_light)
 make eqy      # optional formal check; needs the PDK formal models from a flow run
-docs/scripts/make_figures.sh   # remake every picture in this README
+docs/scripts/make_figures.sh        # remake the flow pictures and plots
+docs/scripts/tt3d/render_tt.sh      # remake the die view and 3D views (also needs Node, Chrome, pngquant)
 ```
 
 If ciel returns a 500 error from the default mirror, `make pdk` already uses the GitHub releases source. The `runs/` directory is not checked in; `make flow` regenerates it.
@@ -583,9 +587,47 @@ Swap in any stage folder: `13-openroad-floorplan`, `21-openroad-generatepdn`, `3
 
 ---
 
-## 17. How the figures were made
+## 17. The chip in 3D
 
-Every image in [`docs/img/`](docs/img/) is generated from this design's own open-source flow outputs by [`docs/scripts/make_figures.sh`](docs/scripts/make_figures.sh):
+These views come from [TinyTapeout's 3D GDS viewer](https://github.com/TinyTapeout/tinytapeout_gds_viewer) (Apache-2.0), loaded with this design's final `top.gds`. Colours and layer heights are the viewer's own sky130A table: substrate and wells grey, diffusion white, polysilicon pink, contacts and vias black, local interconnect (li1) sand, met1 blue, met2 light grey-blue, met3 sky blue, met4 dark violet, met5 grey-green. Shapes in the plane come from the GDS; take the heights as a drawing of the process stack, not as a measurement.
+
+![3D view of the whole die](docs/img/37_3d_chip.png)
+
+**The power grid.** The two pairs of wide bars are power straps from [section 5](#5-physical-design-power-grid): met4 runs one way and met5 crosses above it. The router also uses met3 and met4 for some longer signal wires, the thinner walls around the straps.
+
+![3D close-up where the met4 and met5 power straps cross](docs/img/38_3d_power_grid.png)
+
+**A 12 × 9 µm block**, the same window as the close-up in [section 9](#9-physical-design-fill-and-the-final-gds), cut out of the die. Transistors are at the bottom and the wiring is stacked above them.
+
+![3D view of a 12 by 9 micrometre block of the die](docs/img/39_3d_window.png)
+
+**The same block with the layers pulled apart.** Each metal layer mostly runs in one direction, at right angles to the one below. The black pillars are the contacts and vias that join them.
+
+![Exploded 3D view of the same block, layer by layer](docs/img/40_3d_layers_exploded.png)
+
+**A cut through the silicon.** A slice 0.5 µm thick through that window, seen from the side.
+
+![Side view of a thin slice with the layers labelled](docs/img/41_3d_cross_section.png)
+
+**Two standard cells.** First `nand2_1`, the NAND gate drawn flat in section 9: two polysilicon gates cross the two diffusion regions, which makes four transistors.
+
+<img src="docs/img/42_3d_cell_nand2.png" alt="3D view of the sky130 nand2_1 cell" width="420">
+
+Then `dfxtp_2`, the D flip-flop. This design uses it 128 times, and it takes many more transistors than the NAND.
+
+![3D view of the sky130 dfxtp_2 flip-flop cell](docs/img/43_3d_cell_dff.png)
+
+**Turn it around yourself.** Open [gds-viewer.tinytapeout.com](https://gds-viewer.tinytapeout.com/) and drop `runs/final_5ns/final/gds/top.gds` on the page. To remake these exact pictures, run this from the LibreLane shell after `make flow`:
+
+```bash
+docs/scripts/tt3d/render_tt.sh   # downloads the viewer (pinned commit) into runs/tt3d
+```
+
+---
+
+## 18. How the figures were made
+
+Every image in [`docs/img/`](docs/img/) is generated from this design's own open-source flow outputs by [`docs/scripts/make_figures.sh`](docs/scripts/make_figures.sh) or [`docs/scripts/tt3d/render_tt.sh`](docs/scripts/tt3d/render_tt.sh):
 
 | Figures | Made with |
 |---|---|
@@ -594,15 +636,17 @@ Every image in [`docs/img/`](docs/img/) is generated from this design's own open
 | Synthesis schematics | Yosys `show` (`docs/scripts/yosys_show.tcl`) |
 | Floorplan, power grid, placement, density and congestion maps, routing | Headless OpenROAD `save_image` on each stage's `.odb` (`docs/scripts/or_shot.sh`) |
 | Clock tree and cell-type views | `.odb` exported with OpenROAD's Python API (`docs/scripts/export_odb.py`), plotted with matplotlib |
-| Final GDS and standard cell | KLayout in batch mode (`docs/scripts/kl_render.py`, `kl_cell.py`) |
+| Close-up of the GDS and standard cell | KLayout in batch mode (`docs/scripts/kl_render.py`, `kl_cell.py`) |
+| Final GDS, whole die | KLayout with the layer colours and settings of [`tinytapeout-chip-renders`](https://github.com/TinyTapeout/tinytapeout-chip-renders) (Apache-2.0, commit `cea51d9`; `docs/scripts/tt3d/render_2d.py`) |
+| 3D views | [`tinytapeout_gds_viewer`](https://github.com/TinyTapeout/tinytapeout_gds_viewer) (Apache-2.0, commit `50b04ad`) in headless Chrome. `patch_viewer.py` only adds hooks to set the camera; `prep_gds.py` cuts out the block and cells with KLayout |
 | Slack histogram, power and IR drop | OpenSTA and OpenROAD reports, plotted with matplotlib (`docs/scripts/plot_reports.py`) |
 | Timing convergence, critical path on the layout and in time, trials, area per module | Flow metrics, OpenSTA path report, `.odb` geometry and a hierarchical Yosys run (`docs/scripts/plot_extras.py`) |
 
-The standard-cell picture is drawn from the sky130 library GDS in the PDK (Apache-2.0, SkyWater/Google), which `make pdk` downloads. It is not included in this repository.
+The standard-cell pictures are drawn from the sky130 library GDS in the PDK (Apache-2.0, SkyWater/Google), which `make pdk` downloads. That GDS is not included in this repository.
 
 ---
 
-## 18. Glossary
+## 19. Glossary
 
 ### Design and verification
 

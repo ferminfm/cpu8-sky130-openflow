@@ -58,7 +58,7 @@ mv "$TMP/cts_tree.png" "$TMP/16_cts_tree.png"; mv "$TMP/placement_by_type.png" "
 
 echo "== final GDS (KLayout) and one standard cell"
 G=$RUN/final/gds/top.gds
-klayout -zz -r "$S/kl_render.py" -rd inp="$G" -rd out="$TMP/21_gds_full.png" -rd width=1400 > /dev/null
+# 21 (whole die) and 37-43 (3D) come from docs/scripts/tt3d/render_tt.sh
 klayout -zz -r "$S/kl_render.py" -rd inp="$G" -rd out="$TMP/22_gds_zoom.png" -rd width=1200 -rd box=74,74,86,83 > /dev/null
 klayout -zz -r "$S/kl_cell.py" -rd cell=sky130_fd_sc_hd__nand2_1 -rd out="$TMP/23_std_cell_nand2.png" -rd width=600 > /dev/null
 
