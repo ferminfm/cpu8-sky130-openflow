@@ -561,7 +561,7 @@ make sta      # OpenSTA sign-off (SPEF + VCD from tb_light)
 make eqy      # optional formal check; needs the PDK formal models from a flow run
 docs/scripts/make_figures.sh        # remake the flow pictures and plots
 docs/scripts/tt3d/render_tt.sh      # remake the die view and 3D views (also needs Node, Chrome, pngquant)
-docs/scripts/logo/add_logo.sh runs/final_5ns/final/gds/top.gds docs/gds/cpu8_final_5ns_logo.gds   # draw the logo on met5
+docs/scripts/logo/add_logo.sh runs/final_5ns/final/gds/top.gds docs/gds/cpu8_final_5ns_logo.gds   # draw the badge on met5
 ```
 
 If ciel returns a 500 error from the default mirror, `make pdk` already uses the GitHub releases source. The `runs/` directory is not checked in; `make flow` regenerates it.
@@ -590,9 +590,9 @@ Swap in any stage folder: `13-openroad-floorplan`, `21-openroad-generatepdn`, `3
 
 ## 17. The chip in 3D
 
-These views come from [TinyTapeout's 3D GDS viewer](https://github.com/TinyTapeout/tinytapeout_gds_viewer) (Apache-2.0), loaded with this design's final `top.gds` (the last two with the logo added). Colours and layer heights are the viewer's own sky130A table: substrate and wells grey, diffusion white, polysilicon pink, contacts and vias black, local interconnect (li1) sand, met1 blue, met2 light grey-blue, met3 sky blue, met4 dark violet, met5 grey-green. Shapes in the plane come from the GDS; take the heights as a drawing of the process stack, not as a measurement.
+These views come from [TinyTapeout's 3D GDS viewer](https://github.com/TinyTapeout/tinytapeout_gds_viewer) (Apache-2.0), loaded with this design's final `top.gds` (the last two with the badge added). Colours and layer heights are the viewer's own sky130A table: substrate and wells grey, diffusion white, polysilicon pink, contacts and vias black, local interconnect (li1) sand, met1 blue, met2 light grey-blue, met3 sky blue, met4 dark violet, met5 grey-green. Shapes in the plane come from the GDS; take the heights as a drawing of the process stack, not as a measurement.
 
-**[Open the final chip in the 3D viewer](https://gds-viewer.tinytapeout.com/?model=https://raw.githubusercontent.com/ferminfm/cpu8-sky130-openflow/master/docs/gds/cpu8_final_5ns_logo.gds)** (with the logo, shown at the end of this section), or [without the logo](https://gds-viewer.tinytapeout.com/?model=https://raw.githubusercontent.com/ferminfm/cpu8-sky130-openflow/master/docs/gds/cpu8_final_5ns.gds). It opens looking straight down at the die: drag with the left mouse button to tilt and rotate, drag with the right button to pan, and use the wheel to zoom. The panel on the right switches each layer on and off, and "Separate layers" under Experimental pulls them apart.
+**[Open the final chip in the 3D viewer](https://gds-viewer.tinytapeout.com/?model=https://raw.githubusercontent.com/ferminfm/cpu8-sky130-openflow/master/docs/gds/cpu8_final_5ns_logo.gds)** (with the badge, shown at the end of this section), or [without the badge](https://gds-viewer.tinytapeout.com/?model=https://raw.githubusercontent.com/ferminfm/cpu8-sky130-openflow/master/docs/gds/cpu8_final_5ns.gds). It opens looking straight down at the die: drag with the left mouse button to tilt and rotate, drag with the right button to pan, and use the wheel to zoom. The panel on the right switches each layer on and off, and "Separate layers" under Experimental pulls them apart.
 
 ![3D view of the whole die](docs/img/37_3d_chip.png)
 
@@ -620,31 +620,31 @@ Then `dfxtp_2`, the D flip-flop. This design uses it 128 times, and it takes man
 
 ![3D view of the sky130 dfxtp_2 flip-flop cell](docs/img/43_3d_cell_dff.png)
 
-**A logo on the top metal.** The last two views show the same die with the Ensenada Flow logo drawn on met5, the top metal layer. It is only decoration: the shapes sit in the empty band between the two pairs of power straps, with no via under them, so they are connected to nothing. The mark is the small-size "Micro" variant of the brand's logo and the name is its outlined text, both in one colour. The drawing is made of 0.4 µm pixels, because every part and every gap on met5 must be at least 1.6 µm wide.
+**A stamp on the top metal.** The last two views show the same die with a small badge drawn on met5, the top metal layer, like the marking on a package: the Ensenada Flow mark with its name, and next to it a black-and-white pictogram of the UABC shield with the letters UABC. It is only decoration: the badge is 99 × 56 µm, sits in the empty band above the lower pair of power straps, and has no via under it, so it is connected to nothing. The mark is the small-size "Micro" variant of the brand's logo. The shield is a very simplified drawing made for this size (a ring and a figure with raised arms), not a copy of the official emblem. Every line and every gap on met5 must be at least 1.6 µm wide, which is why the names are set in a 3 × 5 pixel font with 1.8 µm pixels: smooth letters need about 20 µm of height to keep their inner counters open.
 
-![3D view of the whole die with the logo on the top metal](docs/img/44_3d_logo_die.png)
+![3D view of the whole die with the badge on the top metal](docs/img/44_3d_logo_die.png)
 
-![3D close-up of the logo on the top metal](docs/img/45_3d_logo_closeup.png)
+![3D close-up of the badge on the top metal](docs/img/45_3d_logo_closeup.png)
 
-The logo is added to the finished layout by a script, so the flow's own `top.gds` is untouched. Checks, on the flow's file and on the one with the logo:
+The badge is added to the finished layout by a script, so the flow's own `top.gds` is untouched. Checks, on the flow's file and on the one with the badge:
 
-| Check | Flow's `top.gds` | With logo |
+| Check | Flow's `top.gds` | With badge |
 |---|---|---|
 | Magic DRC errors | 0 | 0 |
 | KLayout DRC errors (sky130A deck) | 0 | 0 |
 | Illegal overlaps (Magic) | 0 | 0 |
 | LVS (Netgen) differences of any kind | 0 | 0 |
-| Layers that differ from the flow's file | – | 1 of 42 (met5, by 4,148 µm²) |
+| Layers that differ from the flow's file | – | 1 of 42 (met5, by 1,471 µm² in 20 shapes) |
 
-The logo run used the flow's own steps from Magic DRC onward, with the layout replaced and Magic extracting from the GDS instead of the `.mag` view (`-e gds=… -c MAGIC_EXT_USE_GDS=true --from Magic.DRC`, with the same setting on the flow's file for comparison). As a test that the DRC deck really looks at this layer, a deliberately 1 µm wide met5 bar was flagged as rule `m5.1`.
+The badge run used the flow's own steps from Magic DRC onward, with the layout replaced and Magic extracting from the GDS instead of the `.mag` view (`-e gds=… -c MAGIC_EXT_USE_GDS=true --from Magic.DRC`, with the same setting on the flow's file for comparison). As a test that the DRC deck really looks at this layer, a deliberately 1 µm wide met5 bar was flagged as rule `m5.1`.
 
-Two things to keep in mind. First, the timing numbers in this README come from wire parasitics extracted before the logo existed. The logo lies over 28 met4 wires (about 140 µm² of overlap, at most 37 µm² on one wire). With the PDK's met5-over-met4 capacitance of 0.07 to 0.12 fF/µm², a solid grounded plate would add at most about 2.5 to 4 fF to that wire; the logo floats, so the real figure is smaller. This was estimated, not re-extracted. Second, the Ensenada Flow name and logo are brand assets of Ensenada Flow and are not covered by this repository's MIT licence.
+Two things to keep in mind. First, the timing numbers in this README come from wire parasitics extracted before the badge existed. The badge lies over 10 met4 wires (about 46 µm² of overlap, at most 13 µm² on one wire). With the PDK's met5-over-met4 capacitance of 0.07 to 0.12 fF/µm², a solid grounded plate would add at most about 1.6 fF to that wire; the badge floats, so the real figure is smaller. This was estimated, not re-extracted. Second, the Ensenada Flow name and mark are brand assets of Ensenada Flow, and the name and shield of the Universidad Autónoma de Baja California belong to that university; neither is covered by this repository's MIT licence.
 
 ```bash
 docs/scripts/logo/add_logo.sh runs/final_5ns/final/gds/top.gds docs/gds/cpu8_final_5ns_logo.gds   # needs KLayout
 ```
 
-**Turn it around yourself.** The links at the top of this section load [`docs/gds/cpu8_final_5ns.gds`](docs/gds/cpu8_final_5ns.gds), a copy (4.1 MB) of `runs/final_5ns/final/gds/top.gds` from the 5 ns run, produced by the open-source flow only (the first seven views were drawn from it), and [`docs/gds/cpu8_final_5ns_logo.gds`](docs/gds/cpu8_final_5ns_logo.gds), the same file with the logo added. To look at a layout of your own, open [gds-viewer.tinytapeout.com](https://gds-viewer.tinytapeout.com/) and drop a `.gds` file on the page. To remake these exact pictures, run this from the LibreLane shell after `make flow`:
+**Turn it around yourself.** The links at the top of this section load [`docs/gds/cpu8_final_5ns.gds`](docs/gds/cpu8_final_5ns.gds), a copy (4.1 MB) of `runs/final_5ns/final/gds/top.gds` from the 5 ns run, produced by the open-source flow only (the first seven views were drawn from it), and [`docs/gds/cpu8_final_5ns_logo.gds`](docs/gds/cpu8_final_5ns_logo.gds), the same file with the badge added. To look at a layout of your own, open [gds-viewer.tinytapeout.com](https://gds-viewer.tinytapeout.com/) and drop a `.gds` file on the page. To remake these exact pictures, run this from the LibreLane shell after `make flow`:
 
 ```bash
 docs/scripts/tt3d/render_tt.sh   # downloads the viewer (pinned commit) into runs/tt3d
@@ -666,7 +666,7 @@ Every image in [`docs/img/`](docs/img/) is generated from this design's own open
 | Close-up of the GDS and standard cell | KLayout in batch mode (`docs/scripts/kl_render.py`, `kl_cell.py`) |
 | Final GDS, whole die | KLayout with the layer colours and settings of [`tinytapeout-chip-renders`](https://github.com/TinyTapeout/tinytapeout-chip-renders) (Apache-2.0, commit `cea51d9`; `docs/scripts/tt3d/render_2d.py`) |
 | 3D views | [`tinytapeout_gds_viewer`](https://github.com/TinyTapeout/tinytapeout_gds_viewer) (Apache-2.0, commit `50b04ad`) in headless Chrome. `patch_viewer.py` only adds hooks to set the camera; `prep_gds.py` cuts out the block and cells with KLayout |
-| Logo on the top metal | `docs/scripts/logo/make_lockup_svg.py` joins two of the brand's outlined SVGs (`docs/logo/ensenada_flow_lockup_mono.svg`); `add_logo.py` turns it into 0.4 µm pixels of met5 that pass the width and spacing rules, and writes `docs/gds/cpu8_final_5ns_logo.gds` (KLayout) |
+| Badge on the top metal | `docs/scripts/logo/make_badge_svg.py` draws the badge (the brand's Micro mark, the UABC pictogram and the pixel-font names) as `docs/logo/ensenada_flow_uabc_badge.svg`; `add_logo.py` turns it into 0.2 µm pixels of met5 that pass the width and spacing rules, and writes `docs/gds/cpu8_final_5ns_logo.gds` (KLayout) |
 | Slack histogram, power and IR drop | OpenSTA and OpenROAD reports, plotted with matplotlib (`docs/scripts/plot_reports.py`) |
 | Timing convergence, critical path on the layout and in time, trials, area per module | Flow metrics, OpenSTA path report, `.odb` geometry and a hierarchical Yosys run (`docs/scripts/plot_extras.py`) |
 

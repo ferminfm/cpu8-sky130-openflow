@@ -1,10 +1,11 @@
-# Draw the Ensenada Flow lockup on met5 of a finished GDS. Run inside KLayout (batch mode):
-#   klayout -b -r add_logo.py -rd src=in.gds -rd svg=lockup.svg -rd out=out.gds \
-#           -rd width_um=145 -rd cx_um=92.7 -rd cy_um=105.7 -rd report=report.json
+# Draw the badge (Ensenada Flow mark and name, UABC pictogram and name) on met5 of a finished GDS. Run inside KLayout (batch mode):
+#   klayout -b -r add_logo.py -rd src=in.gds -rd svg=badge.svg -rd out=out.gds \
+#           -rd width_um=98.6 -rd cx_um=122 -rd cy_um=66 -rd report=report.json
+# The SVG is in micrometres (make_badge_svg.py), width_um is its width.
 # (add_logo.sh does this.)
 #
 # The logo is plain met5 with no via4 under it, so it is connected to nothing: ornament only.
-# The drawing is taken from the SVG outlines, then turned into 0.4 um pixels (see below).
+# The drawing is taken from the SVG outlines, then turned into 0.2 um pixels (see below).
 # Sky130 met5 rules (sky130A_mr.drc): m5.1 width >= 1.6 um, m5.2 space >= 1.6 um, m5.4 area >= 4 um2,
 # m5.7 hole area >= 0.14 um2, vertices on the 0.005 um grid, no corners sharper than 45 degrees.
 # The check that counts is the sky130A DRC deck of the PDK, run afterwards.
@@ -112,28 +113,23 @@ NS = "{http://www.w3.org/2000/svg}"
 vb = [float(v) for v in root.get("viewBox").split()]
 unit_um = float(width_um) / vb[2]               # noqa: F821  micrometres per SVG unit
 
-mark_subs, text_subs = [], []                   # lists of point lists, in SVG units
+mark_subs = []                                  # the Ensenada Flow mark: filled shapes, merged
+solid_subs = []                                 # groups whose label starts with "Pixel" (letters, pictogram): kept as drawn
 
 
-def walk(el, fns):
+def walk(el, fns, solid=False):
     fns = fns + [tf(el.get("transform"))] if el.tag == NS + "g" else fns
     if el.tag == NS + "path":
         for sp in flatten_path(el.get("d")):
             for f in reversed(fns):
                 sp = [f(p) for p in sp]
-            (text_subs if in_text[0] else mark_subs).append(sp)
+            (solid_subs if solid else mark_subs).append(sp)
     for ch in el:
-        if ch.tag == NS + "g" and (ch.get("aria-label") or "").startswith(("Ensenada", "Flow")):
-            in_text[0] = True
-            walk(ch, fns)
-            in_text[0] = False
-        else:
-            walk(ch, fns)
+        walk(ch, fns, solid or (ch.tag == NS + "g" and (ch.get("aria-label") or "").startswith("Pixel")))
 
 
-in_text = [False]
 walk(root, [])
-log("outlines: %d mark sub-paths, %d letter sub-paths" % (len(mark_subs), len(text_subs)))
+log("outlines: %d mark sub-paths, %d pixel-letter rectangles" % (len(mark_subs), len(solid_subs)))
 
 
 def to_dbu(subs):
@@ -141,20 +137,17 @@ def to_dbu(subs):
     return [[pya.Point(int(round(px * unit_um * UM)), int(round(-py * unit_um * UM))) for px, py in sp] for sp in subs]
 
 
-def region_evenodd(subs):
+def region_union(subs):
     reg = pya.Region()
     for pts in to_dbu(subs):
         if len(pts) >= 3:
-            reg ^= pya.Region(pya.Polygon(pts))
+            reg += pya.Region(pya.Polygon(pts))
     reg.merge()
     return reg
 
 
-mark = pya.Region()
-for pts in to_dbu(mark_subs):
-    mark += pya.Region(pya.Polygon(pts))
-mark.merge()
-text = region_evenodd(text_subs)
+mark = region_union(mark_subs)
+solid = region_union(solid_subs)
 
 # ---------------------------------------------------------------- checks
 def small_holes(reg, max_area):
@@ -170,30 +163,16 @@ def markers(reg):
     return reg.width_check(CHECK).count(), reg.space_check(CHECK).count()
 
 
-log("as drawn: letters %d width and %d space markers; mark %d width and %d space markers" % (markers(text) + markers(mark)))
-
-# letters closer than 2.1 um (the font kerns 'o' and 'w' to 1.1 um) are moved apart; the rest of the line follows
-MIN_LETTER_GAP = 2100
-glyphs = sorted(text.each(), key=lambda g: g.bbox().left)
-shift = 0
-prev_right = None
-spaced = pya.Region()
-for g in glyphs:
-    b = g.bbox()
-    if prev_right is not None and b.left + shift - prev_right < MIN_LETTER_GAP and b.left >= prev_right - shift:
-        shift += MIN_LETTER_GAP - (b.left + shift - prev_right)
-    spaced.insert(g.moved(shift, 0))
-    prev_right = b.right + shift
-text = spaced
-log("letters moved apart by %.2f um in total" % (shift / UM))
+log("as drawn: mark and pictogram %d width and %d space markers, letters %d and %d" % (markers(mark) + markers(solid)))
 
 # ---------------------------------------------------------------- pixelate and clean
 # Curved outlines cannot be made to pass the foundry's Euclidean width and spacing checks by rounding
 # alone (two corners facing each other across a gap slip through), so the logo is drawn as a pixel
-# grid: each pixel is 0.4 um, every part and every gap is made at least 4 pixels = 1.6 um wide, and
+# grid: each pixel is 0.2 um, every part and every gap is made at least 8 pixels = 1.6 um wide, and
 # all edges run along x or y. For such shapes the rules hold by construction.
-PIX = 400
-full = mark + text
+PIX = 200
+DEBUG = bool(globals().get("debug", 0))
+full = mark + solid
 full.merge()
 bb0 = full.bbox()
 x0 = bb0.left - bb0.left % PIX
@@ -220,6 +199,9 @@ for i in range(10):
     r.merge()
     nw, ns = markers(r)
     log("round %d: %d polygons, %d holes, %d width and %d space markers" % (i, r.count(), r.holes().count(), nw, ns))
+    if DEBUG:
+        for ep in list(r.width_check(CHECK).each())[:4] + list(r.space_check(CHECK).each())[:4]:
+            log("    marker %s" % ep.to_s())
     if nw == 0 and ns == 0:
         break
     # remaining pairs are corners that face each other diagonally: fill the square around each pair
