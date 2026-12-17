@@ -18,6 +18,10 @@
     { "name": "42_3d_cell_nand2", "gds": "nand2_1.gds", "size": [800, 800],
       "target": [0.69, 1.36, 0.4], "azimuth": -30, "elevation": 42, "distance": 8.5 },
     { "name": "43_3d_cell_dff", "gds": "dfxtp_2.gds", "size": [1600, 800],
-      "target": [3.68, 1.36, 0.2], "azimuth": -20, "elevation": 45, "distance": 10.5 }
+      "target": [3.68, 1.36, 0.2], "azimuth": -20, "elevation": 45, "distance": 10.5 },
+    { "name": "44_3d_logo_die", "gds": "logo.gds",
+      "target": [93, 100, 0], "azimuth": -20, "elevation": 50, "distance": 320 },
+    { "name": "45_3d_logo_closeup", "gds": "logo.gds",
+      "target": [93, 104, 3], "azimuth": -16, "elevation": 40, "distance": 235 }
   ]
 }

@@ -46,6 +46,7 @@ npm install --prefix "$W/shot" --ignore-scripts --no-audit --no-fund --silent "p
 echo "== layout files"
 PUB="$W/viewer/public"
 cp "$RUN/final/gds/top.gds" "$PUB/top.gds"
+cp "${LOGO_GDS:-$ROOT/docs/gds/cpu8_final_5ns_logo.gds}" "$PUB/logo.gds"   # the same die with the logo (docs/scripts/logo)
 "$KLAYOUT" -zz -r "$S/prep_gds.py" -rd chip="$PUB/top.gds" -rd lib="$PDK/libs.ref/sky130_fd_sc_hd/gds/sky130_fd_sc_hd.gds" \
   -rd spec="$S/shots.json" -rd outdir="$PUB"
 
@@ -59,7 +60,7 @@ VITE=$!
 trap 'kill "$VITE" 2>/dev/null || true' EXIT
 for _ in $(seq 60); do curl -sf -o /dev/null "http://127.0.0.1:$PORT/" && break; sleep 0.5; done
 kill -0 "$VITE"  # stop here if the server died (port already in use, for example)
-node "$S/shots.mjs" "$W/shot" "http://127.0.0.1:$PORT" "$S/shots.json" "$W/out"
+node "$S/shots.mjs" "$W/shot" "http://127.0.0.1:$PORT" "$S/shots.json" "$W/out" ${ONLY:-}   # ONLY="44_3d_logo_die" renders just those shots
 
 echo "== shrink and copy to docs/img"
 "$PYTHON" - "$W/out" "$ROOT/docs/img" <<'PY'
