@@ -591,6 +591,8 @@ Swap in any stage folder: `13-openroad-floorplan`, `21-openroad-generatepdn`, `3
 
 These views come from [TinyTapeout's 3D GDS viewer](https://github.com/TinyTapeout/tinytapeout_gds_viewer) (Apache-2.0), loaded with this design's final `top.gds`. Colours and layer heights are the viewer's own sky130A table: substrate and wells grey, diffusion white, polysilicon pink, contacts and vias black, local interconnect (li1) sand, met1 blue, met2 light grey-blue, met3 sky blue, met4 dark violet, met5 grey-green. Shapes in the plane come from the GDS; take the heights as a drawing of the process stack, not as a measurement.
 
+**[Open the final chip in the 3D viewer](https://gds-viewer.tinytapeout.com/?model=https://raw.githubusercontent.com/ferminfm/cpu8-sky130-openflow/master/docs/gds/cpu8_final_5ns.gds)** (rotate with the left mouse button, pan with the right, zoom with the wheel; the layers can be switched on and off in the panel).
+
 ![3D view of the whole die](docs/img/37_3d_chip.png)
 
 **The power grid.** The two pairs of wide bars are power straps from [section 5](#5-physical-design-power-grid): met4 runs one way and met5 crosses above it. The router also uses met3 and met4 for some longer signal wires, the thinner walls around the straps.
@@ -617,7 +619,7 @@ Then `dfxtp_2`, the D flip-flop. This design uses it 128 times, and it takes man
 
 ![3D view of the sky130 dfxtp_2 flip-flop cell](docs/img/43_3d_cell_dff.png)
 
-**Turn it around yourself.** Open [gds-viewer.tinytapeout.com](https://gds-viewer.tinytapeout.com/) and drop `runs/final_5ns/final/gds/top.gds` on the page. To remake these exact pictures, run this from the LibreLane shell after `make flow`:
+**Turn it around yourself.** The link at the top of this section loads [`docs/gds/cpu8_final_5ns.gds`](docs/gds/cpu8_final_5ns.gds), a copy (4.1 MB) of `runs/final_5ns/final/gds/top.gds` from the 5 ns run. It was produced by the open-source flow only, and it is the same file the pictures above were drawn from. To look at a layout of your own, open [gds-viewer.tinytapeout.com](https://gds-viewer.tinytapeout.com/) and drop a `.gds` file on the page. To remake these exact pictures, run this from the LibreLane shell after `make flow`:
 
 ```bash
 docs/scripts/tt3d/render_tt.sh   # downloads the viewer (pinned commit) into runs/tt3d
