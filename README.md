@@ -591,7 +591,7 @@ Swap in any stage folder: `13-openroad-floorplan`, `21-openroad-generatepdn`, `3
 
 These views come from [TinyTapeout's 3D GDS viewer](https://github.com/TinyTapeout/tinytapeout_gds_viewer) (Apache-2.0), loaded with this design's final `top.gds`. Colours and layer heights are the viewer's own sky130A table: substrate and wells grey, diffusion white, polysilicon pink, contacts and vias black, local interconnect (li1) sand, met1 blue, met2 light grey-blue, met3 sky blue, met4 dark violet, met5 grey-green. Shapes in the plane come from the GDS; take the heights as a drawing of the process stack, not as a measurement.
 
-**[Open the final chip in the 3D viewer](https://gds-viewer.tinytapeout.com/?model=https://raw.githubusercontent.com/ferminfm/cpu8-sky130-openflow/master/docs/gds/cpu8_final_5ns.gds)** (rotate with the left mouse button, pan with the right, zoom with the wheel; the layers can be switched on and off in the panel).
+**[Open the final chip in the 3D viewer](https://gds-viewer.tinytapeout.com/?model=https://raw.githubusercontent.com/ferminfm/cpu8-sky130-openflow/master/docs/gds/cpu8_final_5ns.gds)** It opens looking straight down at the die: drag with the left mouse button to tilt and rotate, drag with the right button to pan, and use the wheel to zoom. The panel on the right switches each layer on and off, and "Separate layers" under Experimental pulls them apart.
 
 ![3D view of the whole die](docs/img/37_3d_chip.png)
 
