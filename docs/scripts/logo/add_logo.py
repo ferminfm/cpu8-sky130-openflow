@@ -1,4 +1,4 @@
-# Draw the badge (Ensenada Flow mark and name, UABC pictogram and name) on met5 of a finished GDS. Run inside KLayout (batch mode):
+# Draw the badge (the Ensenada Flow mark and name) on met5 of a finished GDS. Run inside KLayout (batch mode):
 #   klayout -b -r add_logo.py -rd src=in.gds -rd svg=badge.svg -rd out=out.gds \
 #           -rd width_um=98.6 -rd cx_um=122 -rd cy_um=66 -rd report=report.json
 # The SVG is in micrometres (make_badge_svg.py), width_um is its width.
@@ -114,7 +114,7 @@ vb = [float(v) for v in root.get("viewBox").split()]
 unit_um = float(width_um) / vb[2]               # noqa: F821  micrometres per SVG unit
 
 mark_subs = []                                  # the Ensenada Flow mark: filled shapes, merged
-solid_subs = []                                 # groups whose label starts with "Pixel" (letters, pictogram): kept as drawn
+solid_subs = []                                 # groups whose label starts with "Pixel" (letters): kept as drawn
 
 
 def walk(el, fns, solid=False):
@@ -163,7 +163,7 @@ def markers(reg):
     return reg.width_check(CHECK).count(), reg.space_check(CHECK).count()
 
 
-log("as drawn: mark and pictogram %d width and %d space markers, letters %d and %d" % (markers(mark) + markers(solid)))
+log("as drawn: mark %d width and %d space markers, letters %d and %d" % (markers(mark) + markers(solid)))
 
 # ---------------------------------------------------------------- pixelate and clean
 # Curved outlines cannot be made to pass the foundry's Euclidean width and spacing checks by rounding

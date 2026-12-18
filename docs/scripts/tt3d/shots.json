@@ -22,6 +22,6 @@
     { "name": "44_3d_logo_die", "gds": "logo.gds",
       "target": [93, 100, 0], "azimuth": -20, "elevation": 50, "distance": 320 },
     { "name": "45_3d_logo_closeup", "gds": "logo.gds",
-      "target": [119, 66, 3], "azimuth": -14, "elevation": 42, "distance": 125 }
+      "target": [122, 64, 3], "azimuth": -14, "elevation": 42, "distance": 108 }
   ]
 }
